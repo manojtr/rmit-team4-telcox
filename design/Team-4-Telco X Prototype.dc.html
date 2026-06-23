@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font-family: 'Inter', Arial, Helvetica, sans-serif; background: #F5F8FC; color: #172B4D; }
+  </style>
+</helmet>
+
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: #F5F8FC;">
+
+  <!-- ── Header ─────────────────────────────────────── -->
+  <header style="background: #102A43; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; padding: 9px clamp(16px, 4vw, 24px); position: sticky; top: 0; z-index: 200; flex-shrink: 0;">
+    <button onClick="{{ goHome }}" aria-label="Telco X home" style="background: none; border: none; padding: 6px; margin: 0; cursor: pointer; line-height: 1; border-radius: 6px;" style-focus="outline: none; box-shadow: 0 0 0 3px rgba(123,181,250,0.55);">
+      <span style="font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #fff;">Telco&nbsp;<span style="color: #7BB5FA;">X</span></span>
+    </button>
+    <button onClick="{{ toggleNotes }}" aria-pressed="{{ notes }}" style="display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22); color: #DCE6F2; font-family: inherit; font-size: 13px; font-weight: 500; padding: 7px 12px; border-radius: 8px; cursor: pointer; min-height: 36px;" style-focus="outline: none; box-shadow: 0 0 0 3px rgba(123,181,250,0.55);">
+      <span style="width: 8px; height: 8px; border-radius: 50%; background: {{ notesDotColor }}; flex-shrink: 0;"></span>
+      {{ notesLabel }}
+    </button>
+  </header>
+
+  <!-- ════════ HOME SCREEN ════════ -->
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+  <main data-screen-label="Home" style="flex: 1; display: flex; align-items: center; justify-content: center; padding: clamp(32px, 8vw, 56px) clamp(16px, 5vw, 24px);">
+    <div style="width: 100%; max-width: 560px;">
+      <h1 style="font-size: clamp(32px, 5vw, 40px); font-weight: 700; line-height: 1.2; text-align: center; margin: 0 0 12px;">Find NBN plans for your address</h1>
+      <p style="font-size: 16px; line-height: 24px; color: #5F6B7A; text-align: center; margin: 0 0 32px;">Enter your address to check availability and compare providers.</p>
+
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div style="display: flex; flex-direction: column; gap: 6px; position: relative;">
+          <label for="address-input" style="font-size: 14px; font-weight: 500; color: #172B4D;">Your address</label>
+          <div style="position: relative; display: flex; align-items: center;">
+            <span aria-hidden="true" style="position: absolute; left: 14px; display: flex; pointer-events: none;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5F6B7A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></span>
+            <input id="address-input" type="text" value="{{ query }}" onChange="{{ onQuery }}" onKeyDown="{{ onSearchKey }}" placeholder="e.g. 42 Example Street, Sydney NSW 2000" aria-describedby="address-help" style="font-size: 16px; color: #172B4D; background: #fff; border: 1.5px solid {{ inputBorder }}; border-radius: 8px; padding: 12px 14px 12px 42px; min-height: 48px; width: 100%; font-family: inherit; transition: border-color 0.15s, box-shadow 0.15s;" style-focus="outline: none; border-color: #146EF5; box-shadow: 0 0 0 3px rgba(20,110,245,0.25);">
+          </div>
+
+          <sc-if value="{{ hasSuggestions }}">
+          <ul role="listbox" aria-label="Address suggestions" style="list-style: none; margin: 0; padding: 4px; position: absolute; top: 100%; left: 0; right: 0; z-index: 50; background: #fff; border-radius: 8px; box-shadow: 0 8px 24px rgba(16,42,67,0.12), 0 0 0 1px #D9E2EC; margin-top: 6px;">
+            <sc-for list="{{ suggestions }}" as="s" hint-placeholder-count="0">
+              <li role="option" onClick="{{ s.onPick }}" style="font-size: 15px; color: #172B4D; padding: 10px 12px; border-radius: 6px; cursor: pointer; min-height: 40px; display: flex; align-items: center; gap: 10px;" style-hover="background: #F5F8FC;">
+                <span aria-hidden="true" style="display: flex; flex-shrink: 0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5F6B7A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg></span>{{ s.text }}
+              </li>
+            </sc-for>
+          </ul>
+          </sc-if>
+        </div>
+
+        <sc-if value="{{ error }}">
+        <p id="address-error" role="alert" style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: #B8322A; margin: 0;">
+          <span aria-hidden="true" style="display: flex; flex-shrink: 0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B8322A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg></span>{{ error }}
+        </p>
+        </sc-if>
+
+        <button onClick="{{ goSearch }}" style="background: #146EF5; color: #fff; font-family: inherit; font-size: 16px; font-weight: 600; border: none; border-radius: 8px; padding: 0 20px; min-height: 52px; width: 100%; cursor: pointer; transition: background 0.15s;" style-hover="background: #0E5CD8;" style-focus="outline: none; box-shadow: 0 0 0 3px rgba(20,110,245,0.25);">Check address</button>
+
+        <p id="address-help" style="font-size: 13px; color: #5F6B7A; text-align: center; margin: 4px 0 0;">No account required. Try typing "42 Example" to see suggestions.</p>
+
+        <sc-if value="{{ notes }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px;">
+          <div role="note" style="display: flex; gap: 10px; background: #ECF8F8; border: 1px solid #B8E0DF; border-left: 3px solid #007F7D; border-radius: 8px; padding: 10px 12px;">
+            <span aria-hidden="true" style="flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: #007F7D; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;">1</span>
+            <div><div style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #007F7D; margin-bottom: 2px;">Visible label</div><div style="font-size: 13px; line-height: 18px;">The field has a permanent visible label ("Your address") — not a placeholder substituting for one.</div></div>
+          </div>
+          <div role="note" style="display: flex; gap: 10px; background: #ECF8F8; border: 1px solid #B8E0DF; border-left: 3px solid #007F7D; border-radius: 8px; padding: 10px 12px;">
+            <span aria-hidden="true" style="flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: #007F7D; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;">2</span>
+            <div><div style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #007F7D; margin-bottom: 2px;">Recovery-oriented error</div><div style="font-size: 13px; line-height: 18px;">Submitting empty shows "Enter a valid Australian address." — it tells you how to recover, with role="alert" and an icon so colour is not the only cue.</div></div>
+          </div>
+          <div role="note" style="display: flex; gap: 10px; background: #ECF8F8; border: 1px solid #B8E0DF; border-left: 3px solid #007F7D; border-radius: 8px; padding: 10px 12px;">
+            <span aria-hidden="true" style="flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: #007F7D; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;">3</span>
+            <div><div style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #007F7D; margin-bottom: 2px;">Action label + visible focus</div><div style="font-size: 13px; line-height: 18px;">The button states the action ("Check address", not "Click here"). Tab to any control to see the blue focus ring.</div></div>
+          </div>
+        </div>
+        </sc-if>
+      </div>
+    </div>
+  </main>
+  </sc-if>
+
+  <!-- ════════ RESULT SCREEN ════════ -->
+  <sc-if value="{{ isResult }}">
+  <main data-screen-label="Address result" style="flex: 1; padding: 24px clamp(16px, 4vw, 24px) 48px;">
+    <div style="max-width: 1120px; margin: 0 auto;">
+      <button onClick="{{ goHome }}" style="background: none; border: none; padding: 4px 6px 4px 0; margin: 0 0 16px -2px; font-family: inherit; font-size: 14px; font-weight: 500; color: #146EF5; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; border-radius: 6px;" style-focus="outline: none; box-shadow: 0 0 0 3px rgba(20,110,245,0.25);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#146EF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>Back to search</button>
+
+      <!-- prototype demo controls -->
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; background: #fff; border: 1px dashed #C2CFDD; border-radius: 10px; padding: 12px 16px; margin-bottom: 20px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="font-size: 12px; font-weight: 600; color: #5F6B7A; text-transform: uppercase; letter-spacing: 0.04em;">Layout</span>
+          <div role="group" aria-label="Result layout" style="display: inline-flex; background: #EDF1F7; border-radius: 8px; padding: 3px;">
+            <button onClick="{{ setGrid }}" aria-pressed="{{ isGrid }}" style="{{ gridBtnStyle }}">Stat grid</button>
+            <button onClick="{{ setDetail }}" aria-pressed="{{ isDetail }}" style="{{ detailBtnStyle }}">Two-column</button>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="font-size: 12px; font-weight: 600; color: #5F6B7A; text-transform: uppercase; letter-spacing: 0.04em;">Signal state (demo)</span>
+          <div role="group" aria-label="Demonstrate signal RAG state" style="display: inline-flex; background: #EDF1F7; border-radius: 8px; padding: 3px;">
+            <button onClick="{{ setGreen }}" aria-pressed="{{ isGreenSel }}" style="{{ greenBtnStyle }}">Green</button>
+            <button onClick="{{ setAmber }}" aria-pressed="{{ isAmberSel }}" style="{{ amberBtnStyle }}">Amber</button>
+            <button onClick="{{ setRed }}" aria-pressed="{{ isRedSel }}" style="{{ redBtnStyle }}">Red</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap;">
+        <h1 style="font-size: 22px; font-weight: 650; margin: 0;">{{ address }}</h1>
+        <span style="display: inline-flex; align-items: center; gap: 6px; background: #E4F5F5; color: #007F7D; font-size: 13px; font-weight: 500; line-height: 18px; padding: 4px 10px; border-radius: 100px;"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: #007F7D;"></span>Active connection</span>
+      </div>
+
+      <!-- LAYOUT A: stat grid -->
+      <sc-if value="{{ isGrid }}">
+      <div>
+        <div role="img" aria-label="{{ mapAlt }}" style="width: 100%; aspect-ratio: 16/9; max-height: 340px; border-radius: 12px; box-shadow: 0 0 0 1px #D9E2EC; overflow: hidden; position: relative; background-color: #D8E8F2; background-image: linear-gradient(rgba(150,180,210,.3) 1px,transparent 1px), linear-gradient(90deg,rgba(150,180,210,.3) 1px,transparent 1px); background-size: 52px 52px;">
+          <div style="position: absolute; top: 60%; left: 0; right: 0; height: 10px; background: rgba(255,255,255,.55);"></div>
+          <div style="position: absolute; top: 0; bottom: 0; left: 43%; width: 9px; background: rgba(255,255,255,.55);"></div>
+          <div style="position: absolute; top: 33%; left: 45%; transform: translate(-50%,-100%);"><div style="width: 28px; height: 28px; background: #146EF5; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); border: 3px solid #fff; box-shadow: 0 3px 12px rgba(0,0,0,.28);"></div></div>
+          <div style="position: absolute; top: 47%; left: 50%; transform: translateX(-50%); background: #fff; border: 1px solid #D9E2EC; border-radius: 6px; padding: 6px 14px; font-size: 13px; font-weight: 500; color: #172B4D; box-shadow: 0 2px 8px rgba(0,0,0,.12); white-space: nowrap;">{{ address }}</div>
+          <div style="position: absolute; bottom: 8px; right: 10px; font-size: 11px; color: #4A5C70; background: rgba(255,255,255,0.7); padding: 2px 6px; border-radius: 4px;">33.8688° S, 151.2093° E</div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: {{ ragBg }}; border-radius: 12px; box-shadow: 0 0 0 1px {{ ragRing }}; padding: 14px 18px; margin: 16px 0 24px;">
+          <span style="display: inline-flex; align-items: center; gap: 7px; background: #fff; color: {{ ragText }}; font-size: 14px; font-weight: 600; padding: 5px 12px; border-radius: 100px; box-shadow: 0 0 0 1px {{ ragRing }};"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 50%; background: {{ ragText }};"></span>{{ ragWord }} — {{ ragDesc }}</span>
+          <span style="font-size: 14px; line-height: 20px; color: {{ ragText }};">{{ ragHelper }}</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; margin-bottom: 32px;">
+          <div style="background: #fff; box-shadow: 0 1px 3px rgba(16,42,67,0.08), 0 0 0 1px #D9E2EC; border-radius: 12px; padding: 18px 20px;"><div style="font-size: 12px; font-weight: 500; color: #5F6B7A; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px;">Connection type</div><div style="font-size: 18px; font-weight: 650; line-height: 1.25;">Fibre to the premises</div></div>
+          <div style="background: #fff; box-shadow: 0 1px 3px rgba(16,42,67,0.08), 0 0 0 1px #D9E2EC; border-radius: 12px; padding: 18px 20px;"><div style="font-size: 12px; font-weight: 500; color: #5F6B7A; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px;">Technology</div><div style="font-size: 18px; font-weight: 650; line-height: 1.25;">FTTP</div><div style="font-size: 13px; color: #5F6B7A; margin-top: 2px;">Fibre to the premises</div></div>
+          <div style="background: #fff; box-shadow: 0 1px 3px rgba(16,42,67,0.08), 0 0 0 1px #D9E2EC; border-radius: 12px; padding: 18px 20px;"><div style="font-size: 12px; font-weight: 500; color: #5F6B7A; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px;">Download speed</div><div style="font-size: 18px; font-weight: 650; line-height: 1.25;">Up to 100 Mbps</div></div>
+          <div style="background: #fff; box-shadow: 0 1px 3px rgba(16,42,67,0.08), 0 0 0 1px #D9E2EC; border-radius: 12px; padding: 18px 20px;"><div style="font-size: 12px; font-weight: 500; color: #5F6B7A; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px;">Upload speed</div><div style="font-size: 18px; font-weight: 650; line-height: 1.25;">Up to 20 Mbps</div></div>
+          <div style="background: #fff; box-shadow: 0 1px 3px rgba(16,42,67,0.08), 0 0 0 1px #D9E2EC; border-radius: 12px; padding: 18px 20px;"><div style="font-size: 12px; font-weight: 500; color: #5F6B7A; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px;">Signal quality</div><span style="display: inline-flex; align-items: center; gap: 6px; background: {{ ragBg }}; color: {{ ragText }}; font-size: 13px; font-weight: 500; padding: 4px 10px; border-radius: 100px;"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: {{ ragText }};"></span>{{ ragWord }}</span></div>
+          <div style="background: #fff; box-shadow: 0 1px 3px rgba(16,42,67,0.08), 0 0 0 1px #D9E2EC; border-radius: 12px; padding: 18px 20px;"><div style="font-size: 12px; font-weight: 500; color: #5F6B7A; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px;">Coverage</div><div style="font-size: 18px; font-weight: 650; line-height: 1.25;">Full coverage</div></div>
+        </div>
+      </div>
+      </sc-if>
+
+      <!-- LAYOUT B: two-column detail -->
+      <sc-if value="{{ isDetail }}">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 32px; align-items: start;">
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <div role="img" aria-label="{{ mapAlt }}" style="width: 100%; aspect-ratio: 16/10; border-radius: 12px; box-shadow: 0 0 0 1px #D9E2EC; overflow: hidden; position: relative; background-color: #D8E8F2; background-image: linear-gradient(rgba(150,180,210,.3) 1px,transparent 1px), linear-gradient(90deg,rgba(150,180,210,.3) 1px,transparent 1px); background-size: 48px 48px;">
+            <div style="position: absolute; top: 62%; left: 0; right: 0; height: 9px; background: rgba(255,255,255,.55);"></div>
+            <div style="position: absolute; top: 0; bottom: 0; left: 40%; width: 8px; background: rgba(255,255,255,.55);"></div>
+            <div style="position: absolute; top: 34%; left: 47%; transform: translate(-50%,-100%);"><div style="width: 26px; height: 26px; background: #146EF5; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); border: 3px solid #fff; box-shadow: 0 3px 12px rgba(0,0,0,.28);"></div></div>
+            <div style="position: absolute; bottom: 8px; right: 10px; font-size: 11px; color: #4A5C70; background: rgba(255,255,255,0.7); padding: 2px 6px; border-radius: 4px;">33.8688° S, 151.2093° E</div>
+          </div>
+          <div style="background: {{ ragBg }}; border-radius: 12px; box-shadow: 0 0 0 1px {{ ragRing }}; padding: 16px 18px;">
+            <div style="font-size: 12px; font-weight: 600; color: {{ ragText }}; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px;">Signal quality</div>
+            <span style="display: inline-flex; align-items: center; gap: 7px; background: #fff; color: {{ ragText }}; font-size: 15px; font-weight: 600; padding: 5px 12px; border-radius: 100px; box-shadow: 0 0 0 1px {{ ragRing }};"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 50%; background: {{ ragText }};"></span>{{ ragWord }} — {{ ragDesc }}</span>
+            <p style="font-size: 14px; line-height: 20px; color: {{ ragText }}; margin: 10px 0 0;">{{ ragHelper }}</p>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="background: #fff; box-shadow: 0 1px 3px rgba(16,42,67,0.08), 0 0 0 1px #D9E2EC; border-radius: 12px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: baseline; gap: 16px;"><span style="font-size: 14px; color: #5F6B7A;">Connection type</span><span style="font-size: 16px; font-weight: 650; text-align: right;">Fibre to the premises</span></div>
+          <div style="background: #fff; box-shadow: 0 1px 3px rgba(16,42,67,0.08), 0 0 0 1px #D9E2EC; border-radius: 12px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: baseline; gap: 16px;"><span style="font-size: 14px; color: #5F6B7A;">Technology</span><span style="text-align: right;"><span style="font-size: 16px; font-weight: 650;">FTTP</span><br><span style="font-size: 13px; color: #5F6B7A;">Fibre to the premises</span></span></div>
+          <div style="background: #fff; box-shadow: 0 1px 3px rgba(16,42,67,0.08), 0 0 0 1px #D9E2EC; border-radius: 12px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: baseline; gap: 16px;"><span style="font-size: 14px; color: #5F6B7A;">Download speed</span><span style="font-size: 16px; font-weight: 650; text-align: right;">Up to 100 Mbps</span></div>
+          <div style="background: #fff; box-shadow: 0 1px 3px rgba(16,42,67,0.08), 0 0 0 1px #D9E2EC; border-radius: 12px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: baseline; gap: 16px;"><span style="font-size: 14px; color: #5F6B7A;">Upload speed</span><span style="font-size: 16px; font-weight: 650; text-align: right;">Up to 20 Mbps</span></div>
+          <div style="background: #fff; box-shadow: 0 1px 3px rgba(16,42,67,0.08), 0 0 0 1px #D9E2EC; border-radius: 12px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: baseline; gap: 16px;"><span style="font-size: 14px; color: #5F6B7A;">Coverage</span><span style="font-size: 16px; font-weight: 650; text-align: right;">Full coverage</span></div>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ notes }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 28px;">
+        <div role="note" style="display: flex; gap: 10px; background: #ECF8F8; border: 1px solid #B8E0DF; border-left: 3px solid #007F7D; border-radius: 8px; padding: 10px 12px;">
+          <span aria-hidden="true" style="flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: #007F7D; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;">4</span>
+          <div><div style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #007F7D; margin-bottom: 2px;">RAG state — text + colour</div><div style="font-size: 13px; line-height: 18px;">Signal quality always names the state ("Green / Amber / Red") beside the coloured dot — colour is never the only signal. Use the demo switcher above to see all three.</div></div>
+        </div>
+        <div role="note" style="display: flex; gap: 10px; background: #ECF8F8; border: 1px solid #B8E0DF; border-left: 3px solid #007F7D; border-radius: 8px; padding: 10px 12px;">
+          <span aria-hidden="true" style="flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: #007F7D; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;">5</span>
+          <div><div style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #007F7D; margin-bottom: 2px;">Map text alternative</div><div style="font-size: 13px; line-height: 18px;">The map is role="img" with an aria-label giving the address and coordinates, so it is not lost to screen-reader users.</div></div>
+        </div>
+        <div role="note" style="display: flex; gap: 10px; background: #ECF8F8; border: 1px solid #B8E0DF; border-left: 3px solid #007F7D; border-radius: 8px; padding: 10px 12px;">
+          <span aria-hidden="true" style="flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: #007F7D; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;">6</span>
+          <div><div style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #007F7D; margin-bottom: 2px;">Heading structure</div><div style="font-size: 13px; line-height: 18px;">One h1 (the address) leads the page; the technology card explains "FTTP" inline as "Fibre to the premises".</div></div>
+        </div>
+      </div>
+      </sc-if>
+
+      <div style="display: flex; justify-content: center;">
+        <button onClick="{{ goProvider }}" style="background: #146EF5; color: #fff; font-family: inherit; font-size: 16px; font-weight: 600; border: none; border-radius: 8px; padding: 0 28px; min-height: 52px; cursor: pointer; transition: background 0.15s;" style-hover="background: #0E5CD8;" style-focus="outline: none; box-shadow: 0 0 0 3px rgba(20,110,245,0.25);">View available plans</button>
+      </div>
+    </div>
+  </main>
+  </sc-if>
+
+  <!-- ════════ PROVIDER SCREEN ════════ -->
+  <sc-if value="{{ isProvider }}">
+  <main data-screen-label="Provider selection" style="flex: 1; padding: 24px clamp(16px, 4vw, 24px) 48px;">
+    <div style="max-width: 1120px; margin: 0 auto;">
+      <button onClick="{{ goResult }}" style="background: none; border: none; padding: 4px 6px 4px 0; margin: 0 0 16px -2px; font-family: inherit; font-size: 14px; font-weight: 500; color: #146EF5; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; border-radius: 6px;" style-focus="outline: none; box-shadow: 0 0 0 3px rgba(20,110,245,0.25);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#146EF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>Back to results</button>
+
+      <h1 style="font-size: 30px; font-weight: 700; margin: 0 0 4px;">Available plans</h1>
+      <p style="font-size: 14px; color: #5F6B7A; margin: 0 0 24px;">{{ address }}</p>
+
+      <sc-if value="{{ hasUpgrade }}">
+      <div role="region" aria-label="Recommended upgrade" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; background: #E4F5F5; border-radius: 12px; box-shadow: 0 0 0 1px rgba(0,127,125,0.28); padding: 16px 20px; margin-bottom: 20px;">
+        <div style="flex: 1; min-width: 240px;">
+          <div style="display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #007F7D; margin-bottom: 5px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#007F7D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M16 7h6v6"></path><path d="m22 7-8.5 8.5-5-5L2 17"></path></svg>Recommended upgrade</div>
+          <div style="font-size: 18px; font-weight: 650; line-height: 26px; color: #172B4D; margin-bottom: 3px;">{{ upgradeHeadline }}</div>
+          <div style="font-size: 14px; line-height: 20px; color: #2F5957;">{{ upgradeBenefit }}</div>
+        </div>
+        <button onClick="{{ onUpgrade }}" style="background: #146EF5; color: #fff; font-family: inherit; font-size: 14px; font-weight: 600; border: none; border-radius: 8px; padding: 0 20px; min-height: 44px; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: background 0.15s;" style-hover="background: #0E5CD8;" style-focus="outline: none; box-shadow: 0 0 0 3px rgba(20,110,245,0.25);">{{ upgradeLabel }}</button>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ topTier }}">
+      <div role="status" style="display: flex; align-items: center; gap: 10px; background: #E7F5EE; border-radius: 12px; box-shadow: 0 0 0 1px rgba(27,127,85,0.28); padding: 14px 18px; margin-bottom: 20px;">
+        <span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #1B7F55; flex-shrink: 0;"></span>
+        <span style="font-size: 14px; line-height: 20px; color: #1B7F55;"><strong style="font-weight: 650;">{{ topTierName }}</strong> is the fastest plan available at your address — you're already on the top tier.</span>
+      </div>
+      </sc-if>
+
+      <div role="radiogroup" aria-label="Choose an NBN plan" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-bottom: 20px;">
+        <sc-for list="{{ plans }}" as="plan" hint-placeholder-count="3">
+          <div role="radio" aria-checked="{{ plan.selected }}" style="{{ plan.cardStyle }}">
+            <div>
+              <div style="font-size: 18px; font-weight: 650; line-height: 26px; margin-bottom: 6px;">{{ plan.name }}</div>
+              <span style="display: inline-block; font-size: 12px; font-weight: 500; color: #007F7D; background: #E4F5F5; padding: 2px 8px; border-radius: 4px;">{{ plan.techLabel }}</span>
+            </div>
+            <div style="display: flex; gap: 24px;">
+              <div><div style="font-size: 12px; color: #5F6B7A; margin-bottom: 2px;">Download</div><div style="font-size: 22px; font-weight: 700;">{{ plan.dl }}<span style="font-size: 13px; font-weight: 400; margin-left: 3px;">Mbps</span></div></div>
+              <div><div style="font-size: 12px; color: #5F6B7A; margin-bottom: 2px;">Upload</div><div style="font-size: 22px; font-weight: 700;">{{ plan.ul }}<span style="font-size: 13px; font-weight: 400; margin-left: 3px;">Mbps</span></div></div>
+            </div>
+            <div style="display: flex; align-items: flex-end; justify-content: space-between; margin-top: auto;">
+              <div><div style="font-size: 12px; color: #5F6B7A; margin-bottom: 2px;">Per month</div><div style="font-size: 28px; font-weight: 700; line-height: 1;">{{ plan.priceLabel }}</div></div>
+              <button onClick="{{ plan.onChoose }}" style="{{ plan.chooseStyle }}" style-focus="outline: none; box-shadow: 0 0 0 3px rgba(20,110,245,0.25);"><sc-if value="{{ plan.selected }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#007F7D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M20 6 9 17l-5-5"></path></svg></sc-if>{{ plan.chooseLabel }}</button>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+
+      <h2 style="font-size: 22px; font-weight: 650; margin: 24px 0 14px;">Providers for {{ planName }}</h2>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <sc-for list="{{ providers }}" as="prov" hint-placeholder-count="3">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; padding: 16px 20px; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(16,42,67,0.08), 0 0 0 1px #D9E2EC; transition: box-shadow 0.15s;" style-hover="box-shadow: 0 4px 12px rgba(16,42,67,0.12), 0 0 0 1px #D9E2EC;">
+            <div style="flex: 1; min-width: 0;"><div style="font-size: 16px; font-weight: 600; margin-bottom: 3px;">{{ prov.name }}</div><div style="font-size: 14px; color: #5F6B7A;">{{ prov.summary }}</div></div>
+            <button onClick="{{ prov.onSignUp }}" aria-label="{{ prov.signUpLabel }}" style="background: #fff; color: #146EF5; font-family: inherit; font-size: 14px; font-weight: 500; border: 1.5px solid #146EF5; border-radius: 8px; padding: 8px 18px; min-height: 44px; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: background 0.15s;" style-hover="background: #F5F8FC;" style-focus="outline: none; box-shadow: 0 0 0 3px rgba(20,110,245,0.25);">Sign up</button>
+          </div>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{ notes }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 24px;">
+        <div role="note" style="display: flex; gap: 10px; background: #ECF8F8; border: 1px solid #B8E0DF; border-left: 3px solid #007F7D; border-radius: 8px; padding: 10px 12px;">
+          <span aria-hidden="true" style="flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: #007F7D; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;">7</span>
+          <div><div style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #007F7D; margin-bottom: 2px;">Jargon explained once</div><div style="font-size: 13px; line-height: 18px;">Technology codes are expanded on the tile — "HFC (Hybrid fibre coaxial)", "FTTP (Fibre to the premises)" — so the acronym is never unexplained.</div></div>
+        </div>
+        <div role="note" style="display: flex; gap: 10px; background: #ECF8F8; border: 1px solid #B8E0DF; border-left: 3px solid #007F7D; border-radius: 8px; padding: 10px 12px;">
+          <span aria-hidden="true" style="flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: #007F7D; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;">8</span>
+          <div><div style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #007F7D; margin-bottom: 2px;">Distinct button names + 44px targets</div><div style="font-size: 13px; line-height: 18px;">Each "Sign up" button carries an aria-label naming its provider and plan, and every control meets the 44px minimum touch target.</div></div>
+        </div>
+      </div>
+      </sc-if>
+    </div>
+  </main>
+  </sc-if>
+
+  <!-- ════════ CONFIRM MODAL ════════ -->
+  <sc-if value="{{ modal }}">
+  <div role="dialog" aria-modal="true" aria-labelledby="modal-title" style="position: fixed; inset: 0; background: rgba(16,42,67,.55); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px;">
+    <div style="background: #fff; border-radius: 12px; box-shadow: 0 20px 60px rgba(16,42,67,0.18); padding: 28px 28px 24px; max-width: 440px; width: 100%;">
+      <h2 id="modal-title" style="font-size: 22px; font-weight: 700; margin: 0 0 10px;">Sign up with {{ modalProvider }}</h2>
+      <p style="font-size: 15px; line-height: 22px; color: #5F6B7A; margin: 0 0 24px;">You're about to sign up for {{ modalPlan }} through {{ modalProvider }}. You'll be redirected to their website to complete your application. No data is submitted in this prototype.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end;">
+        <button onClick="{{ closeModal }}" style="background: #fff; color: #146EF5; font-family: inherit; font-size: 14px; font-weight: 600; border: 1.5px solid #146EF5; border-radius: 8px; padding: 0 18px; min-height: 44px; cursor: pointer; flex: 1 1 120px; display: inline-flex; align-items: center; justify-content: center;" style-hover="background: #F5F8FC;" style-focus="outline: none; box-shadow: 0 0 0 3px rgba(20,110,245,0.25);">Close</button>
+        <button onClick="{{ closeModal }}" style="background: #146EF5; color: #fff; font-family: inherit; font-size: 14px; font-weight: 600; border: none; border-radius: 8px; padding: 0 18px; min-height: 44px; cursor: pointer; flex: 1 1 160px; display: inline-flex; align-items: center; justify-content: center;" style-hover="background: #0E5CD8;" style-focus="outline: none; box-shadow: 0 0 0 3px rgba(20,110,245,0.25);">Continue to {{ modalProvider }}</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;$preview&quot;: { &quot;width&quot;: &quot;100%&quot;, &quot;height&quot;: &quot;100%&quot; },
+  &quot;defaultLayout&quot;: { &quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;grid&quot;, &quot;detail&quot;], &quot;default&quot;: &quot;grid&quot;, &quot;tsType&quot;: &quot;'grid'|'detail'&quot; },
+  &quot;demoRag&quot;: { &quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;green&quot;, &quot;amber&quot;, &quot;red&quot;], &quot;default&quot;: &quot;green&quot;, &quot;tsType&quot;: &quot;'green'|'amber'|'red'&quot; },
+  &quot;showNotesDefault&quot;: { &quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot; }
+}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      screen: 'home',
+      address: '',
+      query: '',
+      error: '',
+      rag: (props && props.demoRag) || 'green',
+      layout: (props && props.defaultLayout) || 'grid',
+      sel: 'nbn100',
+      modal: null,
+      notes: !(props && props.showNotesDefault === false),
+    };
+    this.SUGGESTIONS = [
+      '42 Example Street, Sydney NSW 2000',
+      '100 Main Road, Melbourne VIC 3000',
+      '7 Harbour View, Brisbane QLD 4000',
+      '15 Palm Court, Perth WA 6000',
+    ];
+    this.PLANS = [
+      { id: 'nbn50',  name: 'NBN 50',  tech: 'HFC',  techLabel: 'HFC (Hybrid fibre coaxial)',   dl: 50,  ul: 20, price: 59 },
+      { id: 'nbn100', name: 'NBN 100', tech: 'FTTP', techLabel: 'FTTP (Fibre to the premises)', dl: 100, ul: 20, price: 79 },
+      { id: 'nbn250', name: 'NBN 250', tech: 'FTTP', techLabel: 'FTTP (Fibre to the premises)', dl: 250, ul: 25, price: 99 },
+    ];
+    this.PROVIDERS = {
+      nbn50:  [{ name: 'Aussie Broadband', summary: 'NBN 50 · HFC · $59/mo' }, { name: 'Superloop', summary: 'NBN 50 · HFC · $55/mo' }, { name: 'Leaptel', summary: 'NBN 50 · HFC · $49/mo' }],
+      nbn100: [{ name: 'Aussie Broadband', summary: 'NBN 100 · FTTP · $79/mo' }, { name: 'Internode', summary: 'NBN 100 · FTTP · $75/mo' }, { name: 'Superloop', summary: 'NBN 100 · FTTP · $69/mo' }, { name: 'Leaptel', summary: 'NBN 100 · FTTP · $65/mo' }],
+      nbn250: [{ name: 'Aussie Broadband', summary: 'NBN 250 · FTTP · $99/mo' }, { name: 'Internode', summary: 'NBN 250 · FTTP · $95/mo' }],
+    };
+    this.RAG = {
+      green: { word: 'Green', bg: '#E7F5EE', text: '#1B7F55', ring: 'rgba(27,127,85,0.30)', desc: 'strong signal', helper: 'Your connection is performing well. No action needed.' },
+      amber: { word: 'Amber', bg: '#FEF3E2', text: '#A85D00', ring: 'rgba(168,93,0,0.30)', desc: 'variable signal', helper: 'Speeds may drop at peak times. A wired connection can help for critical tasks.' },
+      red:   { word: 'Red',   bg: '#FDEEED', text: '#B8322A', ring: 'rgba(184,50,42,0.30)', desc: 'weak signal', helper: 'Service may be unreliable. Contact your provider to investigate the line.' },
+    };
+  }
+
+  segStyle(active) {
+    return active
+      ? 'background:#fff; color:#146EF5; font-family:inherit; font-size:13px; font-weight:600; border:none; border-radius:6px; padding:8px 14px; min-height:40px; cursor:pointer; box-shadow:0 1px 2px rgba(16,42,67,0.12);'
+      : 'background:transparent; color:#5F6B7A; font-family:inherit; font-size:13px; font-weight:500; border:none; border-radius:6px; padding:8px 14px; min-height:40px; cursor:pointer;';
+  }
+
+  doSearch() {
+    const q = this.state.query.trim();
+    if (!q) { this.setState({ error: 'Enter a valid Australian address.' }); return; }
+    this.setState({ error: '', address: q, screen: 'result' });
+  }
+
+  renderVals() {
+    const s = this.state;
+    const rag = this.RAG[s.rag] || this.RAG.green;
+    const q = s.query.trim().toLowerCase();
+    const matches = q.length > 2 ? this.SUGGESTIONS.filter(a => a.toLowerCase().includes(q)) : [];
+
+    const plans = this.PLANS.map(p => {
+      const selected = p.id === s.sel;
+      return {
+        name: p.name,
+        techLabel: p.techLabel,
+        dl: p.dl,
+        ul: p.ul,
+        priceLabel: '$' + p.price,
+        selected: selected,
+        cardStyle: 'background:#fff; border-radius:12px; box-shadow:' + (selected ? '0 0 0 2px #146EF5, 0 4px 12px rgba(16,42,67,0.12)' : '0 1px 3px rgba(16,42,67,0.08), 0 0 0 1px #D9E2EC') + '; padding:24px; display:flex; flex-direction:column; gap:16px; transition:box-shadow 0.15s;',
+        chooseLabel: selected ? 'Selected' : 'Choose this plan',
+        chooseStyle: selected
+          ? 'background:#E4F5F5; color:#007F7D; font-family:inherit; font-size:14px; font-weight:600; border:1px solid rgba(0,127,125,0.35); border-radius:8px; padding:0 16px; min-height:44px; cursor:default; display:inline-flex; align-items:center; justify-content:center; gap:6px;'
+          : 'background:#fff; color:#146EF5; font-family:inherit; font-size:14px; font-weight:600; border:1.5px solid #146EF5; border-radius:8px; padding:0 18px; min-height:44px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px;',
+        onChoose: () => this.setState({ sel: p.id }),
+      };
+    });
+
+    const planIdx = this.PLANS.findIndex(p => p.id === s.sel);
+    const cur = this.PLANS[planIdx] || this.PLANS[0];
+    const next = this.PLANS[planIdx + 1] || null;
+    let upgrade = null;
+    if (next) {
+      const speedX = next.dl / cur.dl;
+      const speedLabel = (Number.isInteger(speedX) ? speedX : speedX.toFixed(1)) + '×';
+      const diff = next.price - cur.price;
+      upgrade = {
+        headline: 'Step up to ' + next.name + ' from ' + cur.name,
+        benefit: speedLabel + ' faster downloads — up to ' + next.dl + ' Mbps for $' + diff + ' more a month. Your ' + next.tech + ' connection supports it.',
+        label: 'Upgrade to ' + next.name,
+        onUpgrade: () => this.setState({ sel: next.id }),
+      };
+    }
+
+    const planName = (this.PLANS.find(p => p.id === s.sel) || {}).name || '';
+    const providers = (this.PROVIDERS[s.sel] || []).map(pr => ({
+      name: pr.name,
+      summary: pr.summary,
+      signUpLabel: 'Sign up with ' + pr.name + ' for ' + planName,
+      onSignUp: () => this.setState({ modal: { prov: pr.name, plan: planName } }),
+    }));
+
+    return {
+      isHome: s.screen === 'home',
+      isResult: s.screen === 'result',
+      isProvider: s.screen === 'provider',
+
+      goHome: () => this.setState({ screen: 'home' }),
+      goResult: () => this.setState({ screen: 'result' }),
+      goProvider: () => this.setState({ screen: 'provider' }),
+
+      query: s.query,
+      onQuery: (e) => this.setState({ query: e.target.value, error: '' }),
+      onSearchKey: (e) => { if (e.key === 'Enter') this.doSearch(); },
+      goSearch: () => this.doSearch(),
+      error: s.error,
+      inputBorder: s.error ? '#B8322A' : '#D9E2EC',
+      hasSuggestions: matches.length > 0,
+      suggestions: matches.map(a => ({ text: a, onPick: () => this.setState({ query: a, error: '' }) })),
+
+      address: s.address,
+      mapAlt: 'Map showing a pin at ' + s.address + '. Coordinates: 33.8688° S, 151.2093° E.',
+
+      isGrid: s.layout === 'grid',
+      isDetail: s.layout === 'detail',
+      setGrid: () => this.setState({ layout: 'grid' }),
+      setDetail: () => this.setState({ layout: 'detail' }),
+      gridBtnStyle: this.segStyle(s.layout === 'grid'),
+      detailBtnStyle: this.segStyle(s.layout === 'detail'),
+
+      ragWord: rag.word,
+      ragBg: rag.bg,
+      ragText: rag.text,
+      ragRing: rag.ring,
+      ragDesc: rag.desc,
+      ragHelper: rag.helper,
+      isGreenSel: s.rag === 'green',
+      isAmberSel: s.rag === 'amber',
+      isRedSel: s.rag === 'red',
+      setGreen: () => this.setState({ rag: 'green' }),
+      setAmber: () => this.setState({ rag: 'amber' }),
+      setRed: () => this.setState({ rag: 'red' }),
+      greenBtnStyle: this.segStyle(s.rag === 'green'),
+      amberBtnStyle: this.segStyle(s.rag === 'amber'),
+      redBtnStyle: this.segStyle(s.rag === 'red'),
+
+      plans: plans,
+      planName: planName,
+      providers: providers,
+
+      hasUpgrade: !!upgrade,
+      topTier: !next,
+      topTierName: cur.name,
+      upgradeHeadline: upgrade ? upgrade.headline : '',
+      upgradeBenefit: upgrade ? upgrade.benefit : '',
+      upgradeLabel: upgrade ? upgrade.label : '',
+      onUpgrade: upgrade ? upgrade.onUpgrade : () => {},
+
+      modal: s.modal,
+      modalProvider: s.modal ? s.modal.prov : '',
+      modalPlan: s.modal ? s.modal.plan : '',
+      closeModal: () => this.setState({ modal: null }),
+
+      notes: s.notes,
+      notesLabel: s.notes ? 'Hide accessibility notes' : 'Show accessibility notes',
+      notesDotColor: s.notes ? '#7BB5FA' : '#5F6B7A',
+      toggleNotes: () => this.setState({ notes: !s.notes }),
+    };
+  }
+}
+</script>
+</body>
+</html>

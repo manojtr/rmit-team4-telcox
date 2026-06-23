@@ -1,0 +1,282 @@
+{
+  "plugins": [
+    "react",
+    "import"
+  ],
+  "rules": {
+    "react/forbid-elements": [
+      "warn",
+      {
+        "forbid": []
+      }
+    ],
+    "no-restricted-imports": [
+      "warn",
+      {
+        "patterns": [
+          {
+            "group": [
+              "components/core/**",
+              "components/feedback/**",
+              "components/forms/**",
+              "components/product/**"
+            ],
+            "message": "Import design-system components from 'index.js', not component internals."
+          }
+        ]
+      }
+    ],
+    "no-restricted-syntax": [
+      "warn",
+      {
+        "selector": "Literal[value=/#[0-9a-fA-F]{3,8}\\b/]",
+        "message": "Raw hex color — use a design-system color token via var()."
+      },
+      {
+        "selector": "Literal[value=/\\b\\d+px\\b/]",
+        "message": "Raw px value — use a design-system spacing token via var()."
+      },
+      {
+        "selector": "Literal[value=/font-family\\s*:\\s*(?!['\\\"]?(?:Inter))/i]",
+        "message": "Font not provided by the design system. Available: Inter."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Badge'] > JSXAttribute > JSXIdentifier[name!=/^(?:variant|label|dot|key|ref|className|style|children)$/]",
+        "message": "<Badge> doesn't accept that prop. Declared props: variant, label, dot."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Badge'] > JSXAttribute[name.name='variant'] > Literal[value!=/^(?:active|previously|never|green|amber|red)$/]",
+        "message": "<Badge> variant must be one of 'active' | 'previously' | 'never' | 'green' | 'amber' | 'red'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Button'] > JSXAttribute > JSXIdentifier[name!=/^(?:variant|size|disabled|onClick|type|fullWidth|children|key|ref|className|style|children)$/]",
+        "message": "<Button> doesn't accept that prop. Declared props: variant, size, disabled, onClick, type, fullWidth, children."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Button'] > JSXAttribute[name.name='variant'] > Literal[value!=/^(?:primary|secondary|ghost)$/]",
+        "message": "<Button> variant must be one of 'primary' | 'secondary' | 'ghost'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Button'] > JSXAttribute[name.name='size'] > Literal[value!=/^(?:sm|md|lg)$/]",
+        "message": "<Button> size must be one of 'sm' | 'md' | 'lg'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Button'] > JSXAttribute[name.name='type'] > Literal[value!=/^(?:button|submit|reset)$/]",
+        "message": "<Button> type must be one of 'button' | 'submit' | 'reset'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Card'] > JSXAttribute > JSXIdentifier[name!=/^(?:heading|children|action|style|key|ref|className|style|children)$/]",
+        "message": "<Card> doesn't accept that prop. Declared props: heading, children, action, style."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Input'] > JSXAttribute > JSXIdentifier[name!=/^(?:label|placeholder|value|onChange|error|suggestions|id|key|ref|className|style|children)$/]",
+        "message": "<Input> doesn't accept that prop. Declared props: label, placeholder, value, onChange, error, suggestions, id."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='MapPanel'] > JSXAttribute > JSXIdentifier[name!=/^(?:address|coordinates|key|ref|className|style|children)$/]",
+        "message": "<MapPanel> doesn't accept that prop. Declared props: address, coordinates."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Modal'] > JSXAttribute > JSXIdentifier[name!=/^(?:title|children|onClose|actions|key|ref|className|style|children)$/]",
+        "message": "<Modal> doesn't accept that prop. Declared props: title, children, onClose, actions."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='ProductCard'] > JSXAttribute > JSXIdentifier[name!=/^(?:productName|technology|technologyLabel|downloadSpeed|uploadSpeed|monthlyPrice|onChoose|featured|key|ref|className|style|children)$/]",
+        "message": "<ProductCard> doesn't accept that prop. Declared props: productName, technology, technologyLabel, downloadSpeed, uploadSpeed, monthlyPrice, onChoose, featured."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='ProviderRow'] > JSXAttribute > JSXIdentifier[name!=/^(?:providerName|productSummary|onSignUp|key|ref|className|style|children)$/]",
+        "message": "<ProviderRow> doesn't accept that prop. Declared props: providerName, productSummary, onSignUp."
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/index.js"
+      ],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ],
+  "x-omelette": {
+    "components": {
+      "Badge": {
+        "replaces": []
+      },
+      "Button": {
+        "replaces": []
+      },
+      "Card": {
+        "replaces": []
+      },
+      "Input": {
+        "replaces": []
+      },
+      "MapPanel": {
+        "replaces": []
+      },
+      "Modal": {
+        "replaces": []
+      },
+      "ProductCard": {
+        "replaces": []
+      },
+      "ProviderRow": {
+        "replaces": []
+      }
+    },
+    "tokens": [
+      "--border-default",
+      "--card-padding",
+      "--card-padding-mobile",
+      "--color-alert",
+      "--color-aqua",
+      "--color-bg-page",
+      "--color-bg-surface",
+      "--color-blue",
+      "--color-border",
+      "--color-navy",
+      "--color-success",
+      "--color-text-body",
+      "--color-text-muted",
+      "--color-warning",
+      "--content-max-width",
+      "--font-bold",
+      "--font-medium",
+      "--font-regular",
+      "--font-sans",
+      "--font-semibold",
+      "--lh-body",
+      "--lh-card-heading",
+      "--lh-display",
+      "--lh-label",
+      "--lh-page-heading",
+      "--lh-section-heading",
+      "--radius-badge",
+      "--radius-card",
+      "--radius-input",
+      "--rag-amber-bg",
+      "--rag-amber-text",
+      "--rag-green-bg",
+      "--rag-green-text",
+      "--rag-red-bg",
+      "--rag-red-text",
+      "--shadow-card",
+      "--shadow-card-hover",
+      "--shadow-dropdown",
+      "--shadow-focus",
+      "--shadow-modal",
+      "--space-1",
+      "--space-2",
+      "--space-3",
+      "--space-4",
+      "--space-5",
+      "--space-6",
+      "--space-7",
+      "--space-8",
+      "--status-active-bg",
+      "--status-active-dot",
+      "--status-active-text",
+      "--status-never-bg",
+      "--status-never-dot",
+      "--status-never-text",
+      "--status-prev-bg",
+      "--status-prev-dot",
+      "--status-prev-text",
+      "--surface-action",
+      "--surface-card",
+      "--surface-page",
+      "--text-body",
+      "--text-card-heading",
+      "--text-display",
+      "--text-display-narrow",
+      "--text-inverse",
+      "--text-label",
+      "--text-link",
+      "--text-page-heading",
+      "--text-primary",
+      "--text-secondary",
+      "--text-section-heading",
+      "--touch-min"
+    ],
+    "tokenKinds": {
+      "--color-navy": "color",
+      "--color-blue": "color",
+      "--color-aqua": "color",
+      "--color-bg-page": "color",
+      "--color-bg-surface": "color",
+      "--color-text-body": "font",
+      "--color-text-muted": "font",
+      "--color-border": "color",
+      "--color-success": "color",
+      "--color-warning": "color",
+      "--color-alert": "color",
+      "--status-active-bg": "color",
+      "--status-active-text": "font",
+      "--status-active-dot": "color",
+      "--status-prev-bg": "color",
+      "--status-prev-text": "font",
+      "--status-prev-dot": "color",
+      "--status-never-bg": "color",
+      "--status-never-text": "font",
+      "--status-never-dot": "color",
+      "--rag-green-bg": "color",
+      "--rag-green-text": "font",
+      "--rag-amber-bg": "color",
+      "--rag-amber-text": "font",
+      "--rag-red-bg": "color",
+      "--rag-red-text": "font",
+      "--text-primary": "font",
+      "--text-secondary": "font",
+      "--text-inverse": "font",
+      "--text-link": "font",
+      "--surface-page": "color",
+      "--surface-card": "color",
+      "--surface-action": "color",
+      "--border-default": "color",
+      "--font-sans": "font",
+      "--text-display": "font",
+      "--text-page-heading": "font",
+      "--text-section-heading": "font",
+      "--text-card-heading": "font",
+      "--text-body": "font",
+      "--text-label": "font",
+      "--text-display-narrow": "font",
+      "--font-regular": "font",
+      "--font-medium": "font",
+      "--font-semibold": "font",
+      "--font-bold": "font",
+      "--lh-display": "spacing",
+      "--lh-page-heading": "spacing",
+      "--lh-section-heading": "spacing",
+      "--lh-card-heading": "spacing",
+      "--lh-body": "spacing",
+      "--lh-label": "spacing",
+      "--space-1": "spacing",
+      "--space-2": "spacing",
+      "--space-3": "spacing",
+      "--space-4": "spacing",
+      "--space-5": "spacing",
+      "--space-6": "spacing",
+      "--space-7": "spacing",
+      "--space-8": "spacing",
+      "--radius-card": "radius",
+      "--radius-input": "radius",
+      "--radius-badge": "radius",
+      "--content-max-width": "spacing",
+      "--touch-min": "spacing",
+      "--card-padding": "spacing",
+      "--card-padding-mobile": "spacing",
+      "--shadow-card": "shadow",
+      "--shadow-card-hover": "shadow",
+      "--shadow-dropdown": "shadow",
+      "--shadow-modal": "shadow",
+      "--shadow-focus": "shadow"
+    },
+    "fontFamilies": [
+      "Inter"
+    ]
+  }
+}

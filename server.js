@@ -41,42 +41,58 @@ app.get('/api/locations/:id', (req, res) => {
 
 // Tool 2 — technology for a location (drives the valid product set).
 app.get('/api/locations/:id/technology', (req, res) => {
-  res.status(501).json({ error: 'Not implemented',
-    hint: 'Return data.getTechnology(req.params.id); 404 if the location is unknown.' });
+  if (!data.getLocation(req.params.id)) {
+    return res.status(404).json({ error: 'Location not found', message: 'No location found for that ID.' });
+  }
+  const tech = data.getTechnology(req.params.id);
+  if (!tech) {
+    return res.status(404).json({ error: 'Technology not found', message: 'No technology record for that location.' });
+  }
+  res.json(tech);
 });
 
 // Tool 3 — valid products for a technology (AC5).
 app.get('/api/technology/:tech/products', (req, res) => {
-  res.status(501).json({ error: 'Not implemented',
-    hint: 'Return data.getProductsForTechnology(req.params.tech).' });
+  const tech = decodeURIComponent(req.params.tech);
+  const products = data.getProductsForTechnology(tech);
+  if (!products || products.length === 0) {
+    return res.status(404).json({ error: 'Technology not found', message: `No products found for technology: ${tech}` });
+  }
+  res.json(products);
 });
 
-// Tool 4 — subscriber record. ACTIVE ONLY. Respect upgrade_eligible (AC4).
+// Tool 4 — subscriber record. ACTIVE ONLY. Respect upgrade_eligible (AC-06).
 app.get('/api/locations/:id/subscriber', (req, res) => {
-  res.status(501).json({ error: 'Not implemented',
-    hint: 'Guard with data.isActive(id) first. Non-active must not return records. Then data.getSubscriber(id).' });
+  if (!data.isActive(req.params.id)) {
+    return res.status(404).json({ error: 'Not found', message: 'No subscriber record for this address.' });
+  }
+  res.json(data.getSubscriber(req.params.id));
 });
 
-// Tool 5 — network record. ACTIVE ONLY. network_status is RAG (AC4).
+// Tool 5 — network record. ACTIVE ONLY. network_status is RAG (AC-06).
 app.get('/api/locations/:id/network', (req, res) => {
-  res.status(501).json({ error: 'Not implemented',
-    hint: 'ACTIVE only. data.getNetwork(id).' });
+  if (!data.isActive(req.params.id)) {
+    return res.status(404).json({ error: 'Not found', message: 'No network record for this address.' });
+  }
+  res.json(data.getNetwork(req.params.id));
 });
 
-// Tool 6 — service record. ACTIVE ONLY. service_health is RAG (AC4).
+// Tool 6 — service record. ACTIVE ONLY. service_health is RAG (AC-06).
 app.get('/api/locations/:id/service', (req, res) => {
-  res.status(501).json({ error: 'Not implemented',
-    hint: 'ACTIVE only. data.getService(id).' });
+  if (!data.isActive(req.params.id)) {
+    return res.status(404).json({ error: 'Not found', message: 'No service record for this address.' });
+  }
+  res.json(data.getService(req.params.id));
 });
 
-// ============================================================
-// TODO — connect Tool 7 (build phase: 105–135 min)
-// ============================================================
-
-// Tool 7 — providers for a technology. Count + names must match Tool 7 (AC8).
+// Tool 7 — providers for a technology. Count + names must match Tool 7 exactly (AC-07).
 app.get('/api/technology/:tech/providers', (req, res) => {
-  res.status(501).json({ error: 'Not implemented',
-    hint: 'Return data.getProvidersForTechnology(req.params.tech).' });
+  const tech = decodeURIComponent(req.params.tech);
+  const providers = data.getProvidersForTechnology(tech);
+  if (!providers || providers.length === 0) {
+    return res.status(404).json({ error: 'Technology not found', message: `No providers found for technology: ${tech}` });
+  }
+  res.json(providers);
 });
 
 const PORT = process.env.PORT || 3001;

@@ -13,6 +13,34 @@ const API = {
     if (!res.ok) throw new Error('fetch_failed');
     return res.json();
   },
-  // TODO: getTechnology(id), getProducts(tech), getSubscriber(id),
-  //       getNetwork(id), getService(id), getProviders(tech)
+  async getTechnology(id) {
+    const res = await fetch(`/api/locations/${encodeURIComponent(id)}/technology`);
+    if (!res.ok) throw new Error('technology_not_found');
+    return res.json();
+  },
+  async getProducts(tech) {
+    const res = await fetch(`/api/technology/${encodeURIComponent(tech)}/products`);
+    if (!res.ok) throw new Error('products_not_found');
+    return res.json();
+  },
+  async getSubscriber(id) {
+    const res = await fetch(`/api/locations/${encodeURIComponent(id)}/subscriber`);
+    if (!res.ok) throw new Error('subscriber_not_found');
+    return res.json();
+  },
+  async getNetwork(id) {
+    const res = await fetch(`/api/locations/${encodeURIComponent(id)}/network`);
+    if (!res.ok) throw new Error('network_not_found');
+    return res.json();
+  },
+  async getService(id) {
+    const res = await fetch(`/api/locations/${encodeURIComponent(id)}/service`);
+    if (!res.ok) throw new Error('service_not_found');
+    return res.json();
+  },
+  async getProviders(tech) {
+    const res = await fetch(`/api/technology/${encodeURIComponent(tech)}/providers`);
+    if (!res.ok) throw new Error('providers_not_found');
+    return res.json();
+  },
 };

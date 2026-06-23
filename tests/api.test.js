@@ -30,15 +30,121 @@ describe('Tool 1 — Locations (worked example)', () => {
   });
 });
 
-// ---------------------------------------------------------------
-// TESTER TODO — build out the path matrix (remove .skip to activate)
-// Covers the negative business rules and the Tool 7 provider counts.
-// ---------------------------------------------------------------
-describe.skip('Path matrix (Tester to implement)', () => {
-  test('non-active location does not expose subscriber records', async () => {
-    // const res = await request(app).get('/api/locations/LOC-005/subscriber');
-    // expect([403, 404]).toContain(res.status);
+describe('Tool 2 — Technology endpoint (AC-05)', () => {
+  test('known location returns technology object', async () => {
+    const res = await request(app).get('/api/locations/LOC-001/technology');
+    expect(res.status).toBe(200);
+    expect(res.body.location_id).toBe('LOC-001');
+    expect(typeof res.body.technology).toBe('string');
   });
-  test('upgrade card hidden when upgrade_eligible is false (LOC-001)', async () => {});
-  test('provider count matches Tool 7 for FTTP (expect 5)', async () => {});
+
+  test('unknown location returns 404', async () => {
+    const res = await request(app).get('/api/locations/LOC-999/technology');
+    expect(res.status).toBe(404);
+    expect(res.body.error).toBeTruthy();
+  });
+});
+
+describe('Tool 3 — Products endpoint (AC-05)', () => {
+  test('known technology returns product list', async () => {
+    const res = await request(app).get('/api/technology/FTTP/products');
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body)).toBe(true);
+    expect(res.body.length).toBeGreaterThan(0);
+  });
+
+  test('unknown technology returns 404', async () => {
+    const res = await request(app).get('/api/technology/UNKNOWN/products');
+    expect(res.status).toBe(404);
+    expect(res.body.error).toBeTruthy();
+  });
+});
+
+describe('Tool 4 — Subscriber endpoint (AC-06)', () => {
+  test('active location returns subscriber record', async () => {
+    const res = await request(app).get('/api/locations/LOC-001/subscriber');
+    expect(res.status).toBe(200);
+    expect(res.body.location_id).toBe('LOC-001');
+    expect(typeof res.body.upgrade_eligible).toBe('boolean');
+  });
+
+  test('non-active location returns 404 and no record', async () => {
+    const res = await request(app).get('/api/locations/LOC-005/subscriber');
+    expect(res.status).toBe(404);
+    expect(res.body.location_id).toBeUndefined();
+  });
+});
+
+describe('Tool 5 — Network endpoint (AC-06)', () => {
+  test('active location returns network record with RAG status', async () => {
+    const res = await request(app).get('/api/locations/LOC-001/network');
+    expect(res.status).toBe(200);
+    expect(res.body.location_id).toBe('LOC-001');
+    expect(['green', 'amber', 'red']).toContain(res.body.network_status);
+  });
+
+  test('non-active location returns 404 and no record', async () => {
+    const res = await request(app).get('/api/locations/LOC-005/network');
+    expect(res.status).toBe(404);
+    expect(res.body.location_id).toBeUndefined();
+  });
+});
+
+describe('Tool 6 — Service endpoint (AC-06)', () => {
+  test('active location returns service record with RAG status', async () => {
+    const res = await request(app).get('/api/locations/LOC-001/service');
+    expect(res.status).toBe(200);
+    expect(res.body.location_id).toBe('LOC-001');
+    expect(['green', 'amber', 'red']).toContain(res.body.service_health);
+  });
+
+  test('non-active location returns 404 and no record', async () => {
+    const res = await request(app).get('/api/locations/LOC-005/service');
+    expect(res.status).toBe(404);
+    expect(res.body.location_id).toBeUndefined();
+  });
+});
+
+describe('Tool 7 — Providers endpoint (AC-07)', () => {
+  test('FTTP returns exactly 5 providers', async () => {
+    const res = await request(app).get('/api/technology/FTTP/providers');
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body)).toBe(true);
+    expect(res.body).toHaveLength(5);
+  });
+
+  test('Fixed Wireless returns exactly 2 providers', async () => {
+    const res = await request(app).get('/api/technology/Fixed%20Wireless/providers');
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(2);
+  });
+
+  test('unknown technology returns 404', async () => {
+    const res = await request(app).get('/api/technology/UNKNOWN/providers');
+    expect(res.status).toBe(404);
+    expect(res.body.error).toBeTruthy();
+  });
+});
+
+// ---------------------------------------------------------------
+// Path matrix — business rules verified (AC-06, AC-07, AC-08)
+// ---------------------------------------------------------------
+describe('Path matrix', () => {
+  test('non-active location does not expose subscriber records', async () => {
+    const res = await request(app).get('/api/locations/LOC-005/subscriber');
+    expect(res.status).toBe(404);
+    expect(res.body.location_id).toBeUndefined();
+  });
+
+  test('upgrade_eligible is false for LOC-001', async () => {
+    const res = await request(app).get('/api/locations/LOC-001/subscriber');
+    expect(res.status).toBe(200);
+    expect(res.body.upgrade_eligible).toBe(false);
+  });
+
+  test('provider count matches Tool 7 for FTTP (expect 5)', async () => {
+    const res = await request(app).get('/api/technology/FTTP/providers');
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(5);
+  });
 });
